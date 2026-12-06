@@ -21,6 +21,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Inter:wght@400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="assets/css/depth-bg.css">
     <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script type="application/ld+json">
     {
@@ -70,7 +71,7 @@
 <h2>Заказ по рецепту</h2>
 <p>Нужен рецепт на очки с SPH для правого и левого глаза и PD. Линзы при астигматизме сейчас не предлагаем. Доступность нужных линз и соответствие рецепту, срок и доставку согласуем до оплаты.</p>
 <img src="assets/images/life-man-evening.webp" srcset="assets/images/life-man-evening-600.webp 600w, assets/images/life-man-evening-1200.webp 1200w" sizes="(max-width: 768px) 100vw, 800px" width="2304" height="1728" alt="Вечерняя поездка в очках без насадки" loading="lazy" decoding="async" class="article-img">
-<div class="price-cta"><div class="price-tag">2 990 ₽</div><p>Оправа + обычные линзы по рецепту + магнитная насадка. Разные диоптрии входят в цену.</p><button class="btn" onclick="openPopup()">Подготовить заявку</button><p class="muted">Оплата после подтверждения рецепта, срока и доставки.</p></div>
+<div class="price-cta depth-bg" data-depth-bg data-focus="center" data-theme="ice" data-intensity="0.65" data-seed="55"><div class="price-tag">2 990 ₽</div><p>Оправа + обычные линзы по рецепту + магнитная насадка. Разные диоптрии входят в цену.</p><button class="btn" onclick="openPopup()">Подготовить заявку</button><p class="muted">Оплата после подтверждения рецепта, срока и доставки.</p></div>
 </article>
     </main>
 
@@ -302,5 +303,6 @@
         })();
     </script>
     <script src="assets/js/site.js" defer></script>
+    <script src="assets/js/depth-bg.js" defer></script>
 </body>
 </html>

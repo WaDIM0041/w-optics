@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Объёмный фон для блоков и категорий — W OPTICS</title>
+    <meta name="description" content="Интерактивное демо объёмного WebGL-фона W OPTICS: глубина резкости, световые нити, поток частиц и параллакс для секций и карточек категорий.">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#08090d">
+    <link rel="icon" type="image/x-icon" href="../assets/images/favicon.ico">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/site.css">
+    <link rel="stylesheet" href="../assets/css/depth-bg.css">
+    <noscript><style>.demo-controls { display: none; } .demo-code-wrap { display: none; }</style></noscript>
+    <style>
+        body { background: #08090d; }
+        .demo-topbar {
+            position: sticky; top: 0; z-index: 50;
+            background: rgba(8, 9, 13, 0.92); backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+            padding: 12px 0;
+        }
+        .demo-topbar .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .demo-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; font-weight: 600; }
+        .demo-brand img { height: 26px; width: auto; }
+        .demo-badge { font-family: var(--mono); font-size: 0.72rem; color: var(--primary); border: 1px solid rgba(0, 242, 255, 0.3); padding: 3px 10px; border-radius: 50px; }
+        .demo-status { font-family: var(--mono); font-size: 0.75rem; color: var(--text-muted); }
+
+        .demo-hero { padding: 110px 0 96px; min-height: 540px; display: flex; align-items: center; }
+        .demo-hero .container { width: 100%; }
+        .demo-hero .hero-copy { transition: opacity 0.25s ease; }
+        .demo-hero h2 { max-width: 620px; font-size: clamp(2rem, 4.4vw, 3.5rem); margin-bottom: 20px; }
+        .demo-hero p { max-width: 540px; font-size: 1.12rem; color: #c6cede; margin-bottom: 28px; }
+        .demo-hint { font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); }
+
+        .demo-controls {
+            background: #10121a; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px;
+            padding: 22px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 24px;
+            align-items: end;
+        }
+        .ctrl { display: flex; flex-direction: column; gap: 8px; }
+        .ctrl > span { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+        .seg { display: flex; gap: 6px; flex-wrap: wrap; }
+        .seg button, .demo-btn {
+            background: rgba(255, 255, 255, 0.04); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px; padding: 8px 13px; font: 500 0.85rem 'Inter', sans-serif; cursor: pointer; transition: all 0.2s;
+        }
+        .seg button:hover, .demo-btn:hover { border-color: rgba(0, 242, 255, 0.5); color: #fff; }
+        .seg button.on { background: var(--primary); border-color: var(--primary); color: #051015; font-weight: 700; }
+        .demo-btn.primary { background: var(--primary); border-color: var(--primary); color: #051015; font-weight: 700; }
+        .ctrl input[type="range"] { width: 100%; accent-color: var(--primary); }
+
+        .demo-code-wrap { margin-top: 18px; background: #0c0f16; border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; overflow: hidden; }
+        .demo-code-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); font-family: var(--mono); font-size: 0.78rem; color: var(--text-muted); }
+        pre.demo-code { margin: 0; padding: 18px; overflow-x: auto; font: 0.82rem/1.6 var(--mono); color: #bfe9f2; white-space: pre; }
+
+        .cat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
+        .cat-card { min-height: 360px; padding: 26px; text-decoration: none; color: var(--text); }
+        .cat-card h3 { color: #fff; font-size: 1.3rem; line-height: 1.3; margin: 16px 0 10px; }
+        .cat-card p { color: #c6cede; font-size: 0.96rem; margin: 0 0 18px; }
+        .cat-link { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--primary); font-weight: 600; font-size: 0.92rem; }
+
+        .split-banner { border-radius: 16px; border: 1px solid rgba(0, 242, 255, 0.18); padding: 56px 48px; margin-top: 32px; }
+        .split-banner .split-inner { max-width: 520px; margin-left: auto; }
+        .split-banner h3 { color: #fff; font-size: 1.8rem; margin-bottom: 14px; }
+        .split-banner p { color: #c6cede; margin-bottom: 22px; }
+
+        .attr-table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 0.92rem; }
+        .attr-table th, .attr-table td { text-align: left; padding: 13px 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); vertical-align: top; }
+        .attr-table th { font-family: var(--mono); font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+        .attr-table code { color: var(--primary); font-family: var(--mono); font-size: 0.84rem; }
+
+        .demo-footer { padding: 36px 0 60px; border-top: 1px solid rgba(255, 255, 255, 0.07); color: var(--text-muted); font-size: 0.9rem; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+        .demo-footer a { color: var(--primary); }
+
+        .export-panel { background: #10121a; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+        .export-grid { display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 24px; margin-top: 28px; align-items: start; }
+        .export-frame-wrap { border: 1px solid rgba(255,255,255,.1); border-radius: 12px; overflow: hidden; }
+        #exportFrame { width: 100%; height: 480px; border: 0; display: block; background: #08090d; }
+        .export-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
+        .export-meta { font-family: var(--mono); font-size: .76rem; color: var(--text-muted); margin-left: auto; }
+        .swatches { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .swatch { width: 26px; height: 26px; border-radius: 6px; border: 1px solid rgba(255,255,255,.22); cursor: pointer; padding: 0; }
+        .color-row { display: flex; gap: 10px; align-items: center; }
+        .color-row input[type="color"] { width: 42px; height: 34px; padding: 2px; background: transparent; border: 1px solid rgba(255,255,255,.18); border-radius: 6px; cursor: pointer; }
+        .color-row input[type="text"] { width: 100px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.14); color: #fff; border-radius: 6px; padding: 7px 9px; font: .82rem var(--mono); }
+        .cms-note { font-size: .86rem; color: var(--text-muted); line-height: 1.55; border-top: 1px solid rgba(255,255,255,.07); padding-top: 14px; }
+        .cms-note b { color: #e0e6ed; }
+        .cms-note a { color: var(--primary); }
+        @media (max-width: 960px) { .cat-grid { grid-template-columns: 1fr; } .cat-card { min-height: 290px; } .export-grid { grid-template-columns: 1fr; } #exportFrame { height: 420px; } .export-meta { margin-left: 0; width: 100%; } }
+        @media (max-width: 768px) { .demo-hero { padding: 72px 0 64px; min-height: 460px; } .split-banner { padding: 36px 24px; } }
+    </style>
+</head>
+<body>
+    <div class="demo-topbar">
+        <div class="container">
+            <a class="demo-brand" href="../index.html">
+                <img src="../assets/images/logo.webp" width="644" height="472" alt="W OPTICS">
+                <span>Объёмный фон · Depth Background</span>
+            </a>
+            <span class="demo-status" id="engineStatus">Проверка WebGL…</span>
+            <a href="#export" class="demo-badge" style="background:rgba(0,242,255,.14);font-weight:700;">Код для другого сайта ↓</a>
+            <a href="../index.html#order" class="demo-badge">← На сайт</a>
+        </div>
+    </div>
+
+    <main>
+        <!-- 1. ПОЛНОШИРИННЫЙ БЛОК -->
+        <section id="playground" class="demo-hero depth-bg depth-bg--seamless" data-depth-bg data-focus="right" data-theme="optics" data-intensity="1">
+            <div class="container">
+                <div class="hero-copy" id="heroCopy">
+                    <span class="depth-cat-tag">WebGL · Depth of field · Parallax</span>
+                    <h2 style="margin-top:18px;">Объёмный эффект присутствия</h2>
+                    <p>Световые нити, поток светящихся частиц и мягкое боке с глубиной резкости. Двигайте курсором — слои переднего и заднего плана смещаются с разной скоростью.</p>
+                    <a class="btn" href="#categories">Смотреть карточки категорий</a>
+                    <p class="demo-hint" style="margin-top:22px;" id="focusHint">Фон блока: <code>data-focus="right"</code> · тёмная зона слева под текст</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ПАНЕЛЬ НАСТРОЕК -->
+        <section style="padding-top:24px;">
+            <div class="container">
+                <h2 style="font-size:1.6rem;margin-bottom:18px;">Настройка верхнего блока в реальном времени</h2>
+                <div class="demo-controls">
+                    <div class="ctrl">
+                        <span>Цветовая тема</span>
+                        <div class="seg" data-ctrl="theme">
+                            <button type="button" class="on" data-val="optics">Optics (циан + золото)</button>
+                            <button type="button" data-val="ice">Ice</button>
+                            <button type="button" data-val="violet">Violet</button>
+                        </div>
+                    </div>
+                    <div class="ctrl">
+                        <span>Акцент / сторона текста</span>
+                        <div class="seg" data-ctrl="focus">
+                            <button type="button" class="on" data-val="right">Свет справа</button>
+                            <button type="button" data-val="center">По центру</button>
+                            <button type="button" data-val="left">Свет слева</button>
+                        </div>
+                    </div>
+                    <div class="ctrl">
+                        <span>Яркость · <b id="intensityVal">1.00</b></span>
+                        <input type="range" id="intensityRange" min="0.3" max="1.4" step="0.05" value="1">
+                    </div>
+                    <div class="ctrl">
+                        <span>Параллакс · <b id="parallaxVal">1.00</b></span>
+                        <input type="range" id="parallaxRange" min="0" max="2" step="0.1" value="1">
+                    </div>
+                    <div class="ctrl">
+                        <span>Режим</span>
+                        <div class="seg">
+                            <button type="button" id="togglePause">Пауза</button>
+                            <button type="button" id="toggleStatic">Статичный постер</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="demo-code-wrap">
+                    <div class="demo-code-head">
+                        <span>Готовая разметка с текущими настройками (для страниц в корне сайта)</span>
+                        <button type="button" class="demo-btn primary" id="copyCode">Скопировать HTML</button>
+                    </div>
+                    <pre class="demo-code" id="codeOut"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. КАРТОЧКИ КАТЕГОРИЙ -->
+        <section id="categories">
+            <div class="container">
+                <h2>Фон для карточек категорий</h2>
+                <p style="max-width:760px;color:var(--text-muted);font-size:1.05rem;">Добавьте карточке классы <code>depth-bg depth-bg--card</code> и атрибут <code>data-depth-bg</code>. У каждой карточки свой <code>data-seed</code> — узор нитей и частиц не повторяется. Рендер автоматически ставится на паузу, когда карточка уходит за пределы экрана.</p>
+                <div class="cat-grid">
+                    <a class="cat-card depth-bg depth-bg--card" href="../index.html#solution" data-depth-bg data-theme="optics" data-focus="right" data-intensity="0.85" data-seed="21">
+                        <span class="depth-cat-tag">Комплект 2 в 1</span>
+                        <h3>Очки для зрения с магнитной насадкой</h3>
+                        <p>Обычные линзы по вашему рецепту и съёмное затемнение для солнца. Разные диоптрии на два глаза входят в цену.</p>
+                        <span class="cat-link">Смотреть комплект →</span>
+                    </a>
+                    <a class="cat-card depth-bg depth-bg--card" href="../dlya-vozhdeniya.html" data-depth-bg data-theme="ice" data-focus="center" data-intensity="0.85" data-seed="42">
+                        <span class="depth-cat-tag">За рулём</span>
+                        <h3>Очки для вождения днём</h3>
+                        <p>Надели насадку перед солнечной поездкой, припарковались — сняли одним движением. Коррекция зрения остаётся с вами.</p>
+                        <span class="cat-link">Подробнее →</span>
+                    </a>
+                    <a class="cat-card depth-bg depth-bg--card" href="../klipony.html" data-depth-bg data-theme="violet" data-focus="left" data-intensity="0.85" data-seed="73">
+                        <span class="depth-cat-tag">Устройство</span>
+                        <h3>Магнитные клипоны</h3>
+                        <p>Две точки крепления удерживают насадку вплотную к оправе. В сборе комплект выглядит как единая пара очков.</p>
+                        <span class="cat-link">Как устроены →</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. БАННЕР ВНУТРИ КОНТЕЙНЕРА (ТЕКСТ СПРАВА) -->
+        <section style="padding-top:20px;">
+            <div class="container">
+                <h2>Горизонтальный промо-блок</h2>
+                <p style="max-width:760px;color:var(--text-muted);font-size:1.05rem;">Вариант <code>data-focus="left"</code>: световая завеса слева, контент прижат вправо. Подходит для акций, баннеров доставки или подбора по рецепту.</p>
+                <div class="split-banner depth-bg" data-depth-bg data-focus="left" data-theme="optics" data-intensity="0.95" data-seed="11">
+                    <div class="split-inner">
+                        <span class="depth-cat-tag">Примерка в Санкт-Петербурге</span>
+                        <h3 style="margin-top:14px;">Проверьте посадку до заказа</h3>
+                        <p>Пришлите фото рецепта в Telegram — проверим доступность диоптрий и договоримся о встрече в СПб.</p>
+                        <a class="btn" href="https://t.me/+79990668884" target="_blank" rel="noopener">Написать в Telegram</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ЭКСПОРТ НА ДРУГОЙ САЙТ -->
+        <section id="export" style="border-top:1px solid rgba(0,242,255,.14);">
+            <div class="container">
+                <span class="depth-cat-tag">Перенос на любой сайт · Tilda · WordPress · Bitrix · HTML</span>
+                <h2 style="margin-top:14px;">Код для вставки на другом сайте</h2>
+                <p style="max-width:820px;color:var(--text-muted);font-size:1.05rem;">
+                    Ниже собирается <b style="color:#fff;">полностью автономный блок</b>: стили, WebGL-движок и статичный WebP-постер уже встроены внутрь (в base64).
+                    Внешние файлы, шрифты W OPTICS и CDN не нужны — код вставляется целиком в HTML-блок любой CMS.
+                </p>
+
+                <div class="export-grid">
+                    <div class="export-panel">
+                        <div class="ctrl">
+                            <span>1. Макет блока</span>
+                            <div class="seg" id="expPreset">
+                                <button type="button" class="on" data-val="section">Секция (текст слева)</button>
+                                <button type="button" data-val="card">Карточка категории</button>
+                                <button type="button" data-val="banner">Баннер (текст справа)</button>
+                                <button type="button" data-val="cta">CTA по центру</button>
+                                <button type="button" data-val="blank">Только фон</button>
+                            </div>
+                        </div>
+                        <div class="ctrl">
+                            <span>2. Цветовая тема</span>
+                            <div class="seg" id="expTheme">
+                                <button type="button" class="on" data-val="optics">Optics</button>
+                                <button type="button" data-val="ice">Ice</button>
+                                <button type="button" data-val="violet">Violet</button>
+                            </div>
+                        </div>
+                        <div class="ctrl">
+                            <span>3. Цвет фона вашего сайта (бесшовные края)</span>
+                            <div class="color-row">
+                                <input type="color" id="expEdgeColor" value="#08090d" aria-label="Цвет фона сайта">
+                                <input type="text" id="expEdgeHex" value="#08090d" maxlength="7" aria-label="HEX цвета фона сайта">
+                            </div>
+                            <div class="swatches">
+                                <button type="button" class="swatch" data-hex="#000000" style="background:#000000" title="#000000" aria-label="Чёрный"></button>
+                                <button type="button" class="swatch" data-hex="#08090d" style="background:#08090d" title="#08090d" aria-label="#08090d"></button>
+                                <button type="button" class="swatch" data-hex="#0b0f14" style="background:#0b0f14" title="#0b0f14" aria-label="#0b0f14"></button>
+                                <button type="button" class="swatch" data-hex="#0f172a" style="background:#0f172a" title="#0f172a" aria-label="#0f172a"></button>
+                                <button type="button" class="swatch" data-hex="#111827" style="background:#111827" title="#111827" aria-label="#111827"></button>
+                            </div>
+                        </div>
+                        <div class="cms-note">
+                            <b>Tilda:</b> добавьте блок <b>Т123 «HTML-код»</b> и вставьте скопированный код целиком.<br>
+                            <b>WordPress / Bitrix / Webflow:</b> блок «HTML-код» / «Custom HTML» / «Embed».<br>
+                            <b>Через файл:</b> загрузите на хостинг <a href="embed/depth-bg-standalone.js" download>depth-bg-standalone.js</a> и подключите <code>&lt;script src="..." defer&gt;</code> — тогда разметка блока займёт 5 строк.<br>
+                            <b>Несколько блоков:</b> можно вставлять несколько сниппетов на одну страницу — повторный скрипт сам определит уже загруженный движок и не создаст лишних циклов анимации.
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="export-frame-wrap">
+                            <iframe id="exportFrame" sandbox="allow-scripts" title="Предпросмотр экспортируемого блока"></iframe>
+                        </div>
+                        <div class="export-actions">
+                            <button type="button" class="demo-btn primary" id="expCopy">Скопировать весь код</button>
+                            <button type="button" class="demo-btn" id="expDownload">Скачать .html</button>
+                            <a class="demo-btn" href="embed/depth-bg-snippet.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block;">Открыть исходник</a>
+                            <span class="export-meta" id="expMeta">Загрузка шаблона…</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. СПРАВКА ПО АТРИБУТАМ -->
+        <section id="api">
+            <div class="container">
+                <h2>Подключение и параметры</h2>
+                <p style="max-width:820px;color:var(--text-muted);font-size:1.05rem;">Внешние библиотеки не нужны — компонент написан на чистом WebGL1. Для страниц в подпапке (например, <code>blog/</code>) добавьте <code>../</code> к путям CSS и JS; путь к постеру внутри CSS относительный и подхватывается автоматически.</p>
+                <div style="overflow-x:auto;">
+                    <table class="attr-table">
+                        <thead><tr><th>Атрибут / класс</th><th>Значения</th><th>Что делает</th></tr></thead>
+                        <tbody>
+                            <tr><td><code>data-depth-bg</code></td><td>—</td><td>Включает автоматическую инициализацию фона на блоке.</td></tr>
+                            <tr><td><code>data-focus</code></td><td><code>right</code> (по умолч.) · <code>center</code> · <code>left</code></td><td>Где сосредоточены нити и слияние потока; противоположная сторона затемняется под текст.</td></tr>
+                            <tr><td><code>data-theme</code></td><td><code>optics</code> · <code>ice</code> · <code>violet</code></td><td>Палитра: фирменный циан с тёплым золотом, холодный лёд или циан с фиолетовым.</td></tr>
+                            <tr><td><code>data-intensity</code></td><td><code>0.3–1.4</code></td><td>Яркость частиц и свечения. По умолчанию <code>1.0</code> для секций, <code>0.72</code> для карточек.</td></tr>
+                            <tr><td><code>data-parallax</code></td><td><code>0–2</code></td><td>Сила смещения слоёв от курсора и скролла. <code>0</code> — без параллакса.</td></tr>
+                            <tr><td><code>data-seed</code></td><td>целое число</td><td>Уникальный узор частиц и нитей (чтобы соседние карточки отличались).</td></tr>
+                            <tr><td><code>data-quality</code> / <code>data-fps</code></td><td><code>auto|low|high</code> · <code>60|30</code></td><td>Ручное ограничение плотности частиц и частоты кадров. В <code>auto</code> разрешение само снижается на слабых GPU.</td></tr>
+                            <tr><td><code>data-edge</code></td><td>HEX-цвет, напр. <code>#000000</code></td><td>Цвет фона страницы для бесшовного растворения краёв секции (<code>--depth-edge</code>).</td></tr>
+                            <tr><td><code>data-static</code></td><td>—</td><td>Принудительно использовать лёгкий WebP-постер без WebGL.</td></tr>
+                            <tr><td><code>.depth-bg--seamless</code></td><td>класс</td><td>Растворяет верхнюю и нижнюю кромку полноширинной секции в цвете страницы.</td></tr>
+                            <tr><td><code>.depth-bg--card</code></td><td>класс</td><td>Режим карточки: скругление, рамка, вуаль снизу и подсветка при наведении.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="margin-top:24px;color:var(--text-muted);font-size:0.95rem;max-width:860px;">
+                    Доступность и скорость: при <code>prefers-reduced-motion: reduce</code> рендерится один неподвижный кадр без цикла анимации; при включённой экономии трафика (<code>saveData</code>) или отсутствии WebGL используется статичный WebP-постер (66 КБ). Подробности — в <code>docs/DEPTH-BACKGROUND.md</code>.
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <div class="container">
+        <div class="demo-footer">
+            <span>W OPTICS · компонент объёмного фона v1.0</span>
+            <span><a href="../index.html">Главная</a> · <a href="../klipony.html">Клипоны</a> · <a href="../dlya-vozhdeniya.html">Для вождения</a></span>
+        </div>
+    </div>
+
+    <script src="../assets/js/depth-bg.js" defer></script>
+    <script defer>
+        window.addEventListener('DOMContentLoaded', function () {
+            var hero = document.getElementById('playground');
+            var state = { theme: 'optics', focus: 'right', intensity: 1, parallax: 1, forceStatic: false };
+            var paused = false;
+            var codeOut = document.getElementById('codeOut');
+            var statusEl = document.getElementById('engineStatus');
+
+            var FOCUS_HINTS = {
+                right: 'Фон блока: data-focus="right" · свет справа, тёмная зона слева под текст',
+                left: 'Фон блока: data-focus="left" · свет слева, контент смещён вправо',
+                center: 'Фон блока: data-focus="center" · свечение обрамляет центрированный контент'
+            };
+
+            function syncFocusLayout() {
+                var copy = document.getElementById('heroCopy');
+                var centered = state.focus === 'center';
+                copy.style.marginLeft = state.focus === 'left' ? 'auto' : (centered ? 'auto' : '0');
+                copy.style.marginRight = (state.focus === 'left' || centered) ? 'auto' : '';
+                copy.style.maxWidth = centered ? '680px' : '640px';
+                copy.style.textAlign = centered ? 'center' : '';
+                copy.querySelectorAll('h2, p').forEach(function (el) {
+                    if (centered) { el.style.marginLeft = 'auto'; el.style.marginRight = 'auto'; }
+                    else { el.style.marginLeft = ''; el.style.marginRight = ''; }
+                });
+                document.getElementById('focusHint').textContent = FOCUS_HINTS[state.focus];
+            }
+
+            function renderCode() {
+                var html =
+                    '<!-- В <head> страницы -->\n' +
+                    '<link rel="stylesheet" href="assets/css/depth-bg.css">\n\n' +
+                    '<!-- Блок с объёмным фоном -->\n' +
+                    '<section class="depth-bg depth-bg--seamless"\n' +
+                    '         data-depth-bg\n' +
+                    '         data-theme="' + state.theme + '"\n' +
+                    '         data-focus="' + state.focus + '"\n' +
+                    '         data-intensity="' + state.intensity.toFixed(2) + '"\n' +
+                    '         data-parallax="' + state.parallax.toFixed(1) + '"' + (state.forceStatic ? '\n         data-static' : '') + '>\n' +
+                    '    <div class="container">\n' +
+                    '        <h2>Заголовок блока</h2>\n' +
+                    '        <p>Текст поверх объёмного фона остаётся читаемым.</p>\n' +
+                    '    </div>\n' +
+                    '</section>\n\n' +
+                    '<!-- Перед </body> -->\n' +
+                    '<script src="assets/js/depth-bg.js" defer><\/script>';
+                codeOut.textContent = html;
+            }
+
+            function apply() {
+                if (window.DepthBg) window.DepthBg.setOptions(hero, state);
+                syncFocusLayout();
+                renderCode();
+                setTimeout(updateStatus, 60);
+            }
+
+            function updateStatus() {
+                var inst = hero.__depthBg;
+                if (!inst) { statusEl.textContent = 'Инициализация…'; return; }
+                if (inst.ready && window.DepthBg && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    statusEl.textContent = paused ? 'WebGL · пауза' : 'WebGL · активен (' + inst.pointCount.toLocaleString('ru-RU') + ' частиц)';
+                } else if (inst.ready) {
+                    statusEl.textContent = 'WebGL · статичный кадр (reduced motion)';
+                } else {
+                    statusEl.textContent = 'Статичный WebP-постер';
+                }
+            }
+
+            document.querySelectorAll('.seg[data-ctrl]').forEach(function (seg) {
+                seg.addEventListener('click', function (e) {
+                    var btn = e.target.closest('button[data-val]');
+                    if (!btn) return;
+                    seg.querySelectorAll('button').forEach(function (b) { b.classList.remove('on'); });
+                    btn.classList.add('on');
+                    state[seg.dataset.ctrl] = btn.dataset.val;
+                    apply();
+                });
+            });
+
+            document.getElementById('intensityRange').addEventListener('input', function (e) {
+                state.intensity = parseFloat(e.target.value);
+                document.getElementById('intensityVal').textContent = state.intensity.toFixed(2);
+                apply();
+            });
+
+            document.getElementById('parallaxRange').addEventListener('input', function (e) {
+                state.parallax = parseFloat(e.target.value);
+                document.getElementById('parallaxVal').textContent = state.parallax.toFixed(2);
+                apply();
+            });
+
+            var pauseBtn = document.getElementById('togglePause');
+            pauseBtn.addEventListener('click', function () {
+                paused = !paused;
+                if (paused) window.DepthBg.pause(hero); else window.DepthBg.resume(hero);
+                pauseBtn.textContent = paused ? 'Продолжить' : 'Пауза';
+                pauseBtn.classList.toggle('on', paused);
+                updateStatus();
+            });
+
+            var staticBtn = document.getElementById('toggleStatic');
+            staticBtn.addEventListener('click', function () {
+                state.forceStatic = !state.forceStatic;
+                staticBtn.classList.toggle('on', state.forceStatic);
+                apply();
+            });
+
+            document.getElementById('copyCode').addEventListener('click', function () {
+                var btn = this;
+                var done = function () {
+                    btn.textContent = 'Скопировано ✓';
+                    setTimeout(function () { btn.textContent = 'Скопировать HTML'; }, 1800);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(codeOut.textContent).then(done, done);
+                } else {
+                    var ta = document.createElement('textarea');
+                    ta.value = codeOut.textContent;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (e) {}
+                    document.body.removeChild(ta);
+                    done();
+                }
+            });
+
+            syncFocusLayout();
+            renderCode();
+            setTimeout(updateStatus, 400);
+            setTimeout(updateStatus, 1500);
+
+            // === ЭКСПОРТ АВТОНОМНОГО БЛОКА ДЛЯ ДРУГОГО САЙТА ===
+            var exp = { preset: 'section', theme: 'optics', edge: '#08090d', template: '', code: '' };
+            var frame = document.getElementById('exportFrame');
+            var meta = document.getElementById('expMeta');
+            var frameTimer = null;
+
+            function buildBlock() {
+                var t = exp.theme, e = exp.edge;
+                if (exp.preset === 'card') {
+                    return '<a class="depth-bg depth-bg--card" href="#category"\n' +
+                        '     data-depth-bg data-focus="right" data-theme="' + t + '" data-intensity="0.85" data-seed="42" data-edge="' + e + '"\n' +
+                        '     style="--depth-min-h: 340px; max-width: 400px; width: 100%; text-decoration: none;">\n' +
+                        '    <div class="depth-bg__content">\n' +
+                        '        <span class="depth-bg-ui-tag">Категория</span>\n' +
+                        '        <h3 class="depth-bg-ui-title">Название категории</h3>\n' +
+                        '        <p class="depth-bg-ui-text">Короткое описание категории в две-три строки поверх мягкого свечения.</p>\n' +
+                        '        <span class="depth-bg-ui-link">Перейти в категорию →</span>\n' +
+                        '    </div>\n' +
+                        '</a>';
+                }
+                if (exp.preset === 'banner') {
+                    return '<div class="depth-bg" data-depth-bg data-focus="left" data-theme="' + t + '" data-intensity="0.95" data-edge="' + e + '"\n' +
+                        '     style="--depth-min-h: 380px; --depth-radius: 16px; border: 1px solid rgba(0,242,255,.18);">\n' +
+                        '    <div class="depth-bg__content" style="display:flex; justify-content:flex-end;">\n' +
+                        '        <div style="max-width:520px;">\n' +
+                        '            <span class="depth-bg-ui-tag">Специальное предложение</span>\n' +
+                        '            <h2 class="depth-bg-ui-title">Заголовок баннера</h2>\n' +
+                        '            <p class="depth-bg-ui-text">Световая завеса слева, текст и кнопка справа. Замените этот текст на свой.</p>\n' +
+                        '            <a class="depth-bg-ui-btn" href="#action">Подробнее</a>\n' +
+                        '        </div>\n' +
+                        '    </div>\n' +
+                        '</div>';
+                }
+                if (exp.preset === 'cta') {
+                    return '<div class="depth-bg depth-bg--seamless" data-depth-bg data-focus="center" data-theme="' + t + '" data-intensity="0.9" data-edge="' + e + '"\n' +
+                        '     style="--depth-min-h: 460px; text-align: center;">\n' +
+                        '    <div class="depth-bg__content">\n' +
+                        '        <span class="depth-bg-ui-tag">Призыв к действию</span>\n' +
+                        '        <h2 class="depth-bg-ui-title" style="margin-left:auto;margin-right:auto;">Готовы начать?</h2>\n' +
+                        '        <p class="depth-bg-ui-text" style="margin-left:auto;margin-right:auto;">Свечение обрамляет центрированный контент, сохраняя высокий контраст текста и кнопки.</p>\n' +
+                        '        <a class="depth-bg-ui-btn" href="#order">Оставить заявку</a>\n' +
+                        '    </div>\n' +
+                        '</div>';
+                }
+                if (exp.preset === 'blank') {
+                    return '<div class="depth-bg" data-depth-bg data-focus="right" data-theme="' + t + '" data-intensity="1" data-edge="' + e + '"\n' +
+                        '     style="--depth-min-h: 440px; --depth-radius: 16px;">\n' +
+                        '    <!-- Вставьте сюда свою вёрстку: она автоматически окажется поверх фона -->\n' +
+                        '</div>';
+                }
+                return '<div class="depth-bg depth-bg--seamless"\n' +
+                    '     data-depth-bg data-focus="right" data-theme="' + t + '" data-intensity="1" data-parallax="1" data-edge="' + e + '"\n' +
+                    '     style="--depth-min-h: 480px;">\n' +
+                    '    <!-- Замените содержимое .depth-bg__content на свой текст, заголовки и кнопки -->\n' +
+                    '    <div class="depth-bg__content">\n' +
+                    '        <span class="depth-bg-ui-tag">Категория или преимущество</span>\n' +
+                    '        <h2 class="depth-bg-ui-title">Заголовок блока поверх объёмного фона</h2>\n' +
+                    '        <p class="depth-bg-ui-text">Опишите здесь предложение: слева остаётся спокойная тёмная зона для текста, а справа мягко светятся нити и частицы с глубиной резкости.</p>\n' +
+                    '        <a class="depth-bg-ui-btn" href="#order">Перейти к заказу</a>\n' +
+                    '    </div>\n' +
+                    '</div>';
+            }
+
+            function rebuildExport() {
+                if (!exp.template) return;
+                var parts = exp.template.split(/<!-- DB:BLOCK_START -->[\s\S]*?<!-- DB:BLOCK_END -->/);
+                exp.code = parts[0] + buildBlock() + parts[1];
+                var kb = (new Blob([exp.code]).size / 1024).toFixed(1);
+                meta.textContent = 'Размер: ' + kb + ' КБ · внешних файлов: 0';
+                clearTimeout(frameTimer);
+                frameTimer = setTimeout(function () {
+                    var pad = exp.preset === 'card' ? 'padding:24px;' : (exp.preset === 'banner' || exp.preset === 'blank' ? 'padding:40px 24px;' : 'padding:40px 0;');
+                    frame.style.background = exp.edge;
+                    frame.srcdoc = '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+                        '<body style="margin:0;background:' + exp.edge + ';' + pad + '">' + exp.code + '</body></html>';
+                }, 180);
+            }
+
+            fetch('embed/depth-bg-snippet.html')
+                .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+                .then(function (txt) { exp.template = txt; rebuildExport(); })
+                .catch(function () { meta.textContent = 'Откройте страницу через http(s), а не file://, чтобы загрузить шаблон — или скопируйте файл docs/embed/depth-bg-snippet.html.'; });
+
+            function bindSeg(id, key) {
+                var seg = document.getElementById(id);
+                seg.addEventListener('click', function (e) {
+                    var b = e.target.closest('button[data-val]');
+                    if (!b) return;
+                    seg.querySelectorAll('button').forEach(function (x) { x.classList.remove('on'); });
+                    b.classList.add('on');
+                    exp[key] = b.dataset.val;
+                    rebuildExport();
+                });
+            }
+            bindSeg('expPreset', 'preset');
+            bindSeg('expTheme', 'theme');
+
+            function setEdge(hex) {
+                if (!/^#[0-9a-fA-F]{6}$/.test(hex)) return;
+                exp.edge = hex.toLowerCase();
+                document.getElementById('expEdgeColor').value = exp.edge;
+                document.getElementById('expEdgeHex').value = exp.edge;
+                rebuildExport();
+            }
+            document.getElementById('expEdgeColor').addEventListener('input', function (e) { setEdge(e.target.value); });
+            document.getElementById('expEdgeHex').addEventListener('change', function (e) { setEdge(e.target.value.trim()); });
+            document.querySelectorAll('.swatch[data-hex]').forEach(function (sw) {
+                sw.addEventListener('click', function () { setEdge(sw.dataset.hex); });
+            });
+
+            document.getElementById('expCopy').addEventListener('click', function () {
+                var btn = this;
+                if (!exp.code) return;
+                var done = function () {
+                    btn.textContent = 'Скопировано ✓';
+                    setTimeout(function () { btn.textContent = 'Скопировать весь код'; }, 2000);
+                };
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(exp.code).then(done, done);
+                } else {
+                    var ta = document.createElement('textarea');
+                    ta.value = exp.code;
+                    ta.style.position = 'fixed'; ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (err) {}
+                    document.body.removeChild(ta);
+                    done();
+                }
+            });
+
+            document.getElementById('expDownload').addEventListener('click', function () {
+                if (!exp.code) return;
+                var blob = new Blob([exp.code], { type: 'text/html;charset=utf-8' });
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = 'depth-bg-' + exp.preset + '-' + exp.theme + '.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
