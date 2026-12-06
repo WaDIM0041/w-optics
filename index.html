@@ -98,6 +98,7 @@
         .banner-img { opacity: 1 !important; }
     </style></noscript>
     <link rel="stylesheet" href="assets/css/site.css">
+    <link rel="stylesheet" href="assets/css/depth-bg.css">
 </head>
 <body>
 
@@ -402,28 +403,32 @@
         </div>
     </section>
 
-    <!-- REVIEWS -->
-    <section>
+    <!-- AUDIENCE CATEGORIES (объёмный фон карточек категорий) -->
+    <section id="audience">
         <div class="container">
             <h2 class="reveal">Кому подойдут очки W OPTICS</h2>
-            <p class="reveal" style="max-width:760px;margin:0 auto 50px;text-align:center;color:var(--text-muted);font-size:1.1rem;">Ниже — ситуации, в которых комплект 2 в 1 экономит деньги и нервы. Отзывы покупателей публикуем по мере появления.</p>
+            <p class="reveal" style="max-width:760px;margin:0 auto 50px;text-align:center;color:var(--text-muted);font-size:1.1rem;">Выберите свой сценарий: дома и в помещении — обычные линзы по рецепту, на солнце — магнитная насадка. Одна пара вместо двух.</p>
             <div class="reviews">
-                <div class="review-card reveal">
-                    <p>Для солнечных поездок: затемнение добавляется к очкам с вашими диоптриями. Перед входом в магазин насадку снимаете.</p>
+                <a class="review-card depth-bg depth-bg--card reveal" href="dlya-vozhdeniya.html" data-depth-bg data-theme="optics" data-focus="right" data-intensity="0.75" data-seed="21">
+                    <span class="depth-cat-tag">Машина и дорога</span>
                     <div class="review-author">За рулём</div>
-                </div>
-                <div class="review-card reveal">
-                    <p>Для дома и работы: обычные прозрачные линзы по рецепту. На солнечной улице добавляете насадку.</p>
+                    <p>Для солнечных поездок: затемнение добавляется к очкам с вашими диоптриями. Перед входом в магазин насадку снимаете.</p>
+                </a>
+                <a class="review-card depth-bg depth-bg--card reveal" href="#day" data-depth-bg data-theme="ice" data-focus="right" data-intensity="0.72" data-seed="42">
+                    <span class="depth-cat-tag">Дом и работа</span>
                     <div class="review-author">За компьютером</div>
-                </div>
-                <div class="review-card reveal">
-                    <p>Активным людям — на солнце крепите насадку, в помещении снимаете. Одна пара вместо двух.</p>
+                    <p>Для дома и работы: обычные прозрачные линзы по рецепту. На солнечной улице добавляете насадку.</p>
+                </a>
+                <a class="review-card depth-bg depth-bg--card reveal" href="#lifestyle" data-depth-bg data-theme="violet" data-focus="right" data-intensity="0.72" data-seed="73">
+                    <span class="depth-cat-tag">Улица и прогулки</span>
                     <div class="review-author">Спорт и отдых</div>
-                </div>
-                <div class="review-card reveal">
-                    <p>Всем, кто носит очки каждый день — практичное решение на каждый день, для мужчин и женщин.</p>
+                    <p>Активным людям — на солнце крепите насадку, в помещении снимаете. Одна пара вместо двух.</p>
+                </a>
+                <a class="review-card depth-bg depth-bg--card reveal" href="#solution" data-depth-bg data-theme="optics" data-focus="right" data-intensity="0.75" data-seed="98">
+                    <span class="depth-cat-tag">Универсальный комплект</span>
                     <div class="review-author">Каждый день</div>
-                </div>
+                    <p>Всем, кто носит очки каждый день — практичное решение на каждый день, для мужчин и женщин.</p>
+                </a>
             </div>
         </div>
     </section>
@@ -510,8 +515,8 @@
         </div>
     </section>
 
-    <!-- OFFER / CTA -->
-    <section id="order" class="offer">
+    <!-- OFFER / CTA (объёмный фон блока) -->
+    <section id="order" class="offer depth-bg depth-bg--seamless" data-depth-bg data-focus="center" data-theme="optics" data-intensity="0.85" data-seed="7">
         <div class="px-glow b" data-px="-0.14" aria-hidden="true"></div>
         <div class="container">
             <h2 class="reveal">Комплект W OPTICS — 2 990 ₽</h2>
@@ -767,6 +772,7 @@
     </div>
 
     <script src="assets/js/site.js" defer></script>
+    <script src="assets/js/depth-bg.js" defer></script>
 
     <!-- COOKIE-УВЕДОМЛЕНИЕ (152-ФЗ) -->
     <div id="cookieBar" role="dialog" aria-label="Уведомление о cookie" style="position:fixed;left:16px;right:16px;bottom:16px;z-index:900;max-width:640px;margin:0 auto;background:rgba(5,5,16,0.92);backdrop-filter:blur(15px);border:1px solid rgba(0,242,255,0.4);border-radius:16px;padding:16px 20px;display:none;align-items:center;gap:16px;flex-wrap:wrap;box-shadow:0 10px 40px rgba(0,0,0,0.5);">

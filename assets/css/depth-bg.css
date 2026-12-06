@@ -1,0 +1,312 @@
+/* ==========================================================================
+   W OPTICS — Depth Background (объёмный фон для блоков и категорий)
+   Стили работают и без JS: статичный WebP-постер виден сразу, WebGL плавно
+   проявляется поверх него после инициализации.
+   ========================================================================== */
+
+.depth-bg {
+    --depth-radius: 0px;
+    --depth-border: transparent;
+    --depth-veil-main: rgba(5, 8, 12, 0.88);
+    --depth-veil-mid: rgba(5, 8, 12, 0.64);
+    --depth-veil-far: rgba(5, 8, 12, 0.18);
+    --depth-edge: #08090d;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: transparent;
+    border-radius: var(--depth-radius);
+}
+
+/* Статичный постер: мгновенный фон до WebGL, фолбэк при saveData / без WebGL / без JS.
+   Базовый тёмный цвет лежит здесь же, чтобы фон самого блока оставался прозрачным. */
+.depth-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -3;
+    background: #04080c url('../images/depth-bg-fallback.webp') 68% 62% / cover no-repeat;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+}
+
+.depth-bg.depth-bg--webgl {
+    background: #04080c;
+}
+
+.depth-bg--webgl::before {
+    opacity: 0;
+}
+
+/* Смещение композиции в статичном режиме */
+.depth-bg[data-depth-focus="left"]::before,
+.depth-bg[data-focus="left"]::before {
+    transform: scaleX(-1);
+}
+
+.depth-bg[data-depth-focus="center"]::before,
+.depth-bg[data-focus="center"]::before {
+    background-position: 50% 64%;
+}
+
+/* Цветовые темы статичного постера, когда WebGL не активен */
+.depth-bg:not(.depth-bg--webgl)[data-depth-theme="ice"]::before,
+.depth-bg:not(.depth-bg--webgl)[data-theme="ice"]::before {
+    filter: hue-rotate(-12deg) saturate(0.8);
+}
+
+.depth-bg:not(.depth-bg--webgl)[data-depth-theme="violet"]::before,
+.depth-bg:not(.depth-bg--webgl)[data-theme="violet"]::before {
+    filter: hue-rotate(45deg) saturate(1.1);
+}
+
+/* WebGL-холст не перехватывает клики и скролл */
+.depth-bg__canvas {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+}
+
+.depth-bg--webgl .depth-bg__canvas {
+    opacity: 1;
+}
+
+/* Затемняющая вуаль: сохраняет контраст текста поверх свечения */
+.depth-bg__veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        linear-gradient(90deg,
+            var(--depth-veil-main) 0%,
+            var(--depth-veil-mid) 34%,
+            var(--depth-veil-far) 64%,
+            rgba(5, 8, 12, 0.04) 100%);
+}
+
+.depth-bg[data-depth-focus="left"] .depth-bg__veil,
+.depth-bg[data-focus="left"] .depth-bg__veil {
+    background:
+        linear-gradient(270deg,
+            var(--depth-veil-main) 0%,
+            var(--depth-veil-mid) 34%,
+            var(--depth-veil-far) 64%,
+            rgba(5, 8, 12, 0.04) 100%);
+}
+
+.depth-bg[data-depth-focus="center"] .depth-bg__veil,
+.depth-bg[data-focus="center"] .depth-bg__veil {
+    background:
+        radial-gradient(ellipse 64% 66% at 50% 44%,
+            rgba(5, 8, 12, 0.89) 0%,
+            rgba(5, 8, 12, 0.68) 48%,
+            rgba(5, 8, 12, 0.16) 100%);
+}
+
+/* Контент в нормальном потоке автоматически оказывается выше слоёв -3/-2/-1
+   внутри изолированного контекста наложения — DOM и position детей не меняются. */
+
+/* Бесшовное слияние полноширинной секции с фоном страницы */
+.depth-bg--seamless .depth-bg__veil {
+    background:
+        linear-gradient(90deg,
+            var(--depth-veil-main) 0%,
+            var(--depth-veil-mid) 32%,
+            var(--depth-veil-far) 62%,
+            rgba(5, 8, 12, 0.04) 100%),
+        linear-gradient(180deg,
+            var(--depth-edge) 0%,
+            rgba(8, 9, 13, 0.35) 12%,
+            rgba(8, 9, 13, 0) 26%,
+            rgba(8, 9, 13, 0) 74%,
+            rgba(8, 9, 13, 0.45) 90%,
+            var(--depth-edge) 100%);
+}
+
+.depth-bg--seamless[data-depth-focus="left"] .depth-bg__veil,
+.depth-bg--seamless[data-focus="left"] .depth-bg__veil {
+    background:
+        linear-gradient(270deg,
+            var(--depth-veil-main) 0%,
+            var(--depth-veil-mid) 32%,
+            var(--depth-veil-far) 62%,
+            rgba(5, 8, 12, 0.04) 100%),
+        linear-gradient(180deg,
+            var(--depth-edge) 0%,
+            rgba(8, 9, 13, 0.35) 12%,
+            rgba(8, 9, 13, 0) 26%,
+            rgba(8, 9, 13, 0) 74%,
+            rgba(8, 9, 13, 0.45) 90%,
+            var(--depth-edge) 100%);
+}
+
+.depth-bg--seamless[data-depth-focus="center"] .depth-bg__veil,
+.depth-bg--seamless[data-focus="center"] .depth-bg__veil {
+    background:
+        radial-gradient(ellipse 60% 60% at 50% 44%,
+            rgba(5, 8, 12, 0.89) 0%,
+            rgba(5, 8, 12, 0.66) 48%,
+            rgba(5, 8, 12, 0.14) 100%),
+        linear-gradient(180deg,
+            var(--depth-edge) 0%,
+            rgba(8, 9, 13, 0.40) 10%,
+            rgba(8, 9, 13, 0) 24%,
+            rgba(8, 9, 13, 0) 76%,
+            rgba(8, 9, 13, 0.45) 90%,
+            var(--depth-edge) 100%);
+}
+
+/* Мягкий вариант вуали — для блоков с минимумом текста */
+.depth-bg--light-veil {
+    --depth-veil-main: rgba(5, 8, 12, 0.72);
+    --depth-veil-mid: rgba(5, 8, 12, 0.44);
+    --depth-veil-far: rgba(5, 8, 12, 0.08);
+}
+
+/* Карточка категории */
+.depth-bg--card {
+    --depth-radius: 12px;
+    --depth-border: rgba(0, 242, 255, 0.16);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 280px;
+    border: 1px solid var(--depth-border);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+/* У карточек вуаль всегда сгущается книзу под текст независимо от data-focus */
+.depth-bg.depth-bg--card .depth-bg__veil,
+.depth-bg.depth-bg--card[data-depth-focus] .depth-bg__veil,
+.depth-bg.depth-bg--card[data-focus] .depth-bg__veil {
+    background:
+        linear-gradient(180deg,
+            rgba(5, 8, 12, 0.24) 0%,
+            rgba(5, 8, 12, 0.50) 38%,
+            rgba(5, 8, 12, 0.84) 70%,
+            rgba(5, 8, 12, 0.93) 100%);
+}
+
+.depth-bg--card:hover,
+.depth-bg--card:focus-within {
+    border-color: rgba(0, 242, 255, 0.48);
+    box-shadow: 0 10px 34px rgba(0, 242, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    a.depth-bg--card:hover {
+        transform: translateY(-4px);
+    }
+}
+
+.depth-bg--card:focus-visible,
+a.depth-bg--card:focus-visible {
+    outline: 2px solid var(--primary, #00f2ff);
+    outline-offset: 3px;
+}
+
+/* Уважение к существующим карточкам сайта (8px в launch-теме) */
+.review-card.depth-bg,
+.poleznoe-card.depth-bg,
+.price-cta.depth-bg {
+    border-radius: 8px;
+    background: transparent;
+}
+
+.review-card.depth-bg.depth-bg--webgl,
+.poleznoe-card.depth-bg.depth-bg--webgl,
+.price-cta.depth-bg.depth-bg--webgl {
+    background: #04080c;
+}
+
+.review-card.depth-bg--card {
+    min-height: 250px;
+    padding: 26px;
+    border: 1px solid var(--depth-border);
+    text-decoration: none;
+    color: var(--text, #e0e6ed);
+}
+
+.review-card.depth-bg--card p {
+    color: #c6cede;
+    font-style: normal;
+    font-size: 0.98rem;
+    line-height: 1.55;
+    margin: 12px 0 0;
+}
+
+.review-card.depth-bg--card .review-author {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 1.12rem;
+}
+
+.review-card.depth-bg--card .review-author::after {
+    content: '→';
+    font-family: 'Inter', sans-serif;
+    color: var(--primary, #00f2ff);
+    transition: transform 0.3s ease;
+}
+
+.review-card.depth-bg--card:hover .review-author::after {
+    transform: translateX(4px);
+}
+
+.depth-cat-tag {
+    align-self: flex-start;
+    font-family: var(--mono, monospace);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary, #00f2ff);
+    background: rgba(0, 242, 255, 0.08);
+    border: 1px solid rgba(0, 242, 255, 0.25);
+    border-radius: 50px;
+    padding: 4px 10px;
+    margin-bottom: auto;
+}
+
+.price-cta.depth-bg {
+    --depth-veil-main: rgba(5, 8, 12, 0.82);
+    --depth-veil-mid: rgba(5, 8, 12, 0.62);
+    --depth-veil-far: rgba(5, 8, 12, 0.30);
+}
+
+.price-cta.depth-bg[data-depth-focus="center"] .depth-bg__veil,
+.price-cta.depth-bg[data-focus="center"] .depth-bg__veil {
+    background:
+        radial-gradient(ellipse 78% 72% at 50% 40%,
+            rgba(5, 8, 12, 0.90) 0%,
+            rgba(5, 8, 12, 0.70) 54%,
+            rgba(5, 8, 12, 0.28) 100%);
+}
+
+@media (max-width: 768px) {
+    .depth-bg {
+        --depth-veil-main: rgba(5, 8, 12, 0.84);
+        --depth-veil-mid: rgba(5, 8, 12, 0.70);
+        --depth-veil-far: rgba(5, 8, 12, 0.42);
+    }
+
+    .depth-bg--card {
+        min-height: 240px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .depth-bg::before,
+    .depth-bg__canvas,
+    .depth-bg--card {
+        transition: none;
+    }
+}
